@@ -4,7 +4,13 @@ A single-page, light and formal portfolio theme for the **BSIT capstone team of 
 
 > Theme name in `style.css`: **Panto Design** (v11.14)
 
----
+
+Live Demo
+
+Production Site: https://portfolio-basadre.onrender.com
+WordPress Admin: https://portfolio-basadre.onrender.com/wp-admin
+Sample Member Profile: https://portfolio-basadre.onrender.com/?member=basadre
+Note: Hosted on Render (Docker) with an external Aiven MySQL database. On the free tier, the initial page load may take 30–50 seconds if the service has been inactive.
 
 ## Table of Contents
 
