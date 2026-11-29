@@ -184,3 +184,5 @@ function occ_fb_ajax_like() {
 }
 add_action('wp_ajax_occ_fb_like', 'occ_fb_ajax_like');
 add_action('wp_ajax_nopriv_occ_fb_like', 'occ_fb_ajax_like');
+require_once get_template_directory() . '/feedback-system.php';
+

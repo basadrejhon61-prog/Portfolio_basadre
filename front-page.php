@@ -477,11 +477,11 @@ body main #collections .mx-c1 .mx-img {
   <?php
   $memories = [
     ['Team Collaboration',    'How we work together to solve problems.',      'team.png'],
-    ['Coding Sessions',       'Late night coding and debugging moments.',     'team2.jpg'],
+    ['Coding Sessions',       'Late night coding and debugging moments.',     'Coding_session.jpg'],
     ['Project Presentations', 'Defending our systems in front of the panel.', 'presentation.jpg'],
     ['Friends & Classmates',  'The bond we built throughout college.',        'sch_evnts2.jpg'],
     ['School Events',         'Foundation day, IT Week, and celebrations.',   'sch_evnts.jpg'],
-    ['Our Gallery',           'A collection of our favorite memories.',       'team6.jpg'],
+    ['Our Gallery',           'A collection of our favorite memories.',       'our_gallery.jpg'],
   ];
   // direction each card flies in from: left / right / up / zoom
   $mx_dir = ['left', 'right', 'left', 'right', 'left', 'right'];
@@ -1536,682 +1536,487 @@ body main #collections .mx-c1 .mx-img {
   </script>
 </section>
 
-<!-- FEEDBACK -->
+<!-- FEEDBACK : visitor messages list + form, adviser feedback below -->
 <?php
-$fv_count = count($feedbacks);
-$fv_sum = 0;
-foreach ($feedbacks as $f) { $fv_sum += max(0, min(5, (int) ($f['rating'] ?? 5))); }
-$fv_base_count = $fv_count;
-$fv_base_sum   = $fv_sum;
+/* ---------- setting (edit this number) ---------- */
+$lf_per = 5;   // how many messages show first, and how many more appear each time "Show more" is pressed
 
-// include visitor ratings in the average
-$vs = function_exists('occ_fb_stats') ? occ_fb_stats() : ['count' => 0, 'sum' => 0];
-$fv_all_count = $fv_base_count + $vs['count'];
-$fv_all_sum   = $fv_base_sum + $vs['sum'];
-$fv_avg = $fv_all_count ? number_format($fv_all_sum / $fv_all_count, 1) : '0.0';
+$lf_items = function_exists('pf_get_feedback') ? pf_get_feedback(200) : [];
+$lf_ready = function_exists('pf_get_feedback');
+$lf_json  = wp_json_encode(['items' => $lf_items], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
-<section class="testimonials" id="feedback">
-  <span class="fv-deco fv-d1" aria-hidden="true"></span>
-  <span class="fv-deco fv-d2" aria-hidden="true"></span>
-  <span class="fv-deco fv-d3" aria-hidden="true"></span>
-  <span class="fv-deco fv-d4" aria-hidden="true">FEEDBACK</span>
+<section class="testimonials" id="feedback"
+         data-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
+         data-per="<?php echo (int) $lf_per; ?>">
+
+  <span class="lf-deco lf-d1" aria-hidden="true"></span>
+  <span class="lf-deco lf-d2" aria-hidden="true"></span>
+  <span class="lf-deco lf-d3" aria-hidden="true"></span>
+  <span class="lf-deco lf-d4" aria-hidden="true">FEEDBACK</span>
 
   <div class="wrap">
-    <div class="fv-head">
-      <div data-fv="left">
-        <p class="fv-kicker">Feedback</p>
-        <h2 class="fv-h2">What people say about our team</h2>
+
+    <div class="lf-head">
+      <div data-lfa="left">
+        <p class="lf-kicker">Feedback</p>
+        <h2 class="lf-h2">What people say about our team</h2>
       </div>
-      <div class="fv-lead" data-fv="right">
-        <p>Words from the people who guided and reviewed our work. Share your own thoughts about our system too, it takes less than a minute.</p>
-        <div class="fv-stat">
-          <span class="fv-avg"><?php echo esc_html($fv_avg); ?></span>
-          <span class="fv-stat-r">
-            <span class="fv-stat-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
-            <small>Average from <span class="fv-stat-n"><?php echo (int) $fv_all_count; ?></span> review<span class="fv-stat-s"><?php echo $fv_all_count === 1 ? '' : 's'; ?></span></small>
-          </span>
+      <div class="lf-lead" data-lfa="right">
+        <p>Read what visitors think about our work, and leave your own message. It shows up on this page right after you send it.</p>
+        <div class="lf-stat">
+          <span class="lf-num lf-cnt"><?php echo count($lf_items); ?></span>
+          <span class="lf-stat-t"><b class="lf-cnt-l"><?php echo count($lf_items) === 1 ? 'message' : 'messages'; ?></b><small>from visitors</small></span>
         </div>
       </div>
     </div>
 
-    <div class="fv-grid">
+    <div class="lf-grid">
 
-      <!-- slider (feedback from advisers, written by you in $feedbacks) -->
-      <div class="fv-main" data-fv="left" data-fv-slider role="region" aria-roledescription="carousel" aria-label="Feedback about our team">
-        <span class="fv-bigq" aria-hidden="true"><?php echo $quote_icon; ?></span>
-        <div class="fv-slides" aria-live="polite">
-          <?php foreach ($feedbacks as $i => $f) :
-            $rate = max(0, min(5, (int) ($f['rating'] ?? 5))); ?>
-            <figure class="fv-slide<?php echo $i === 0 ? ' show' : ''; ?>" aria-hidden="<?php echo $i === 0 ? 'false' : 'true'; ?>">
-              <blockquote class="fv-quote"><?php echo esc_html($f['quote']); ?></blockquote>
-              <figcaption class="fv-who">
-                <span class="fv-avatar"><img src="<?php echo esc_url(panto_img($f['img'])); ?>" alt="" loading="lazy" decoding="async"></span>
-                <span class="fv-person"><b><?php echo esc_html($f['name']); ?></b><small><?php echo esc_html($f['role']); ?></small></span>
-                <span class="fv-stars-out" role="img" aria-label="<?php echo $rate; ?> out of 5 stars"><?php echo str_repeat('&#9733;', $rate); ?><i><?php echo str_repeat('&#9733;', 5 - $rate); ?></i></span>
-              </figcaption>
-            </figure>
-          <?php endforeach; ?>
+      <!-- MESSAGES -->
+      <div class="lf-panel" data-lfa="left">
+        <div class="lf-top">
+          <h3 class="lf-ph">Visitor messages</h3>
+          <span class="lf-sort">Newest first</span>
         </div>
-
-        <?php if ($fv_count > 1) : ?>
-        <div class="fv-nav">
-          <div class="fv-dots">
-            <?php foreach ($feedbacks as $i => $f) : ?>
-              <button type="button" class="<?php echo $i === 0 ? 'active' : ''; ?>" aria-label="Show feedback <?php echo $i + 1; ?>"></button>
-            <?php endforeach; ?>
-          </div>
-          <span class="fv-counter">1 / <?php echo $fv_count; ?></span>
-          <div class="fv-arrows">
-            <button type="button" class="fv-prev" aria-label="Previous feedback"><?php echo $left; ?></button>
-            <button type="button" class="fv-next" aria-label="Next feedback"><?php echo $arrow; ?></button>
-          </div>
+        <ul class="lf-list" aria-label="Visitor messages"></ul>
+        <div class="lf-empty"<?php echo $lf_items ? ' hidden' : ''; ?>>
+          <span class="lf-empty-ico"><?php echo $quote_icon; ?></span>
+          <p>No messages yet.<br>Be the first to leave one!</p>
         </div>
-        <?php endif; ?>
+        <div class="lf-foot">
+          <button type="button" class="lf-more" hidden>Show more messages</button>
+        </div>
       </div>
 
-      <!-- visitor feedback form (saved on the website) -->
-      <form class="fv-form" id="fv-form" data-fv="right" novalidate>
-        <h3 class="fv-h3">Rate our work</h3>
-        <p class="fv-sub">Tell us what you think about our system. Tap &ldquo;View comments&rdquo; to read what other visitors said.</p>
+      <!-- FORM -->
+      <form class="lf-form" data-lfa="right" novalidate autocomplete="off">
+        <h3 class="lf-h3">Leave a message</h3>
+        <p class="lf-sub">Tell us what you think about our work. Please keep it kind and short.</p>
 
-        <fieldset class="fv-rate">
-          <legend class="screen-reader-text">Your rating</legend>
-          <div class="fv-stars-in">
-            <?php for ($i = 5; $i >= 1; $i--) : ?>
-              <input type="radio" name="fv_rate" id="fvr<?php echo $i; ?>" value="<?php echo $i; ?>">
-              <label for="fvr<?php echo $i; ?>" title="<?php echo $i; ?> star<?php echo $i > 1 ? 's' : ''; ?>"><span class="screen-reader-text"><?php echo $i; ?> star<?php echo $i > 1 ? 's' : ''; ?></span>&#9733;</label>
-            <?php endfor; ?>
-          </div>
-          <span class="fv-rate-txt" aria-live="polite">Tap a star</span>
-        </fieldset>
+        <?php if (!$lf_ready) : ?>
+          <p class="lf-warn">Feedback system is not installed yet. Add <code>feedback-system.php</code> to your theme and load it from <code>functions.php</code>.</p>
+        <?php endif; ?>
 
-        <label class="fv-field"><span>Your name <em>(optional)</em></span>
-          <input type="text" name="fv_name" maxlength="60" autocomplete="name">
-        </label>
-        <label class="fv-field"><span>Comment</span>
-          <textarea name="fv_message" rows="4" maxlength="600" required placeholder="What do you think about our system?"></textarea>
-          <small class="fv-chars">0 / 600</small>
+        <label class="lf-field"><span>Your name <em>(optional)</em></span>
+          <input type="text" name="lf_name" maxlength="40" autocomplete="off" placeholder="Anonymous">
         </label>
 
-        <!-- honeypot (hidden from people, bots fill it) -->
-        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+        <label class="lf-field"><span>Message</span>
+          <textarea name="lf_message" rows="4" maxlength="300" required placeholder="What do you think about our work?"></textarea>
+          <small class="lf-chars">0 / 300</small>
+        </label>
 
-        <div class="fv-actions">
-          <button type="submit" class="fv-send">Post feedback <?php echo $arrow; ?></button>
-          <button type="button" class="fc-viewall">View comments (0)</button>
+        <div class="lf-chips" role="group" aria-label="Quick messages">
+          <button type="button" class="lf-chip" data-t="Great work, team!">Great work, team!</button>
+          <button type="button" class="lf-chip" data-t="Very clean design.">Very clean design</button>
+          <button type="button" class="lf-chip" data-t="The system is easy to use.">Easy to use</button>
+          <button type="button" class="lf-chip" data-t="Keep it up!">Keep it up!</button>
         </div>
-        <p class="fv-note" role="status" aria-live="polite"></p>
+
+        <input type="text" name="website" class="lf-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <button type="submit" class="lf-send"<?php echo $lf_ready ? '' : ' disabled'; ?>>Send message <?php echo $arrow; ?></button>
+        <p class="lf-note" role="status" aria-live="polite"></p>
       </form>
 
     </div>
-  </div>
 
-  <!-- comments modal (moved to <body> by the script below) -->
-  <div class="fc-modal" role="dialog" aria-modal="true" aria-label="All comments" aria-hidden="true">
-    <div class="fc-dialog">
-      <div class="fc-mhead">
-        <h3 class="fc-h3">All comments <span class="fc-badge fc-total">0</span></h3>
-        <button type="button" class="fc-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <?php if (!empty($feedbacks)) : ?>
+    <!-- ADVISER FEEDBACK (separate block, below) -->
+    <div class="lf-adv-wrap" data-lfa="up">
+      <div class="lf-adv-head">
+        <p class="lf-kicker">From our adviser</p>
+        <h3 class="lf-adv-h">Words from the people who guided us</h3>
       </div>
-      <div class="fc-mbody">
-        <ul class="fc-list fc-full"></ul>
-        <p class="fc-empty" hidden>No comments yet. Be the first to share your thoughts!</p>
-        <button type="button" class="fc-more" hidden>Load more comments</button>
-      </div>
-      <div class="fc-mfoot">
-        <button type="button" class="fc-write">Write a comment <?php echo $arrow; ?></button>
+      <div class="lf-adv-grid">
+        <?php foreach ($feedbacks as $f) : ?>
+          <figure class="lf-adv">
+            <span class="lf-adv-q" aria-hidden="true"><?php echo $quote_icon; ?></span>
+            <blockquote class="lf-adv-t"><?php echo esc_html($f['quote']); ?></blockquote>
+            <figcaption class="lf-adv-who">
+              <span class="lf-adv-av"><img src="<?php echo esc_url(panto_img($f['img'])); ?>" alt="" loading="lazy" decoding="async"></span>
+              <span class="lf-adv-p"><b><?php echo esc_html($f['name']); ?></b><small><?php echo esc_html($f['role']); ?></small></span>
+            </figcaption>
+          </figure>
+        <?php endforeach; ?>
       </div>
     </div>
+    <?php endif; ?>
+
   </div>
 
+  <script type="application/json" id="lf-data"><?php echo $lf_json; ?></script>
+
   <style>
-  /* ===== FEEDBACK: light, formal, animated ===== */
+  /* ===== FEEDBACK: message list + form + adviser block (light) ===== */
   body main section.testimonials#feedback {
-    --fv-blue: #1f4fd8; --fv-ink: #15161a; --fv-soft: #4a4e5a; --fv-line: rgba(0, 0, 0, .12); --fv-star: #f2a900;
+    --lf-blue: #1f4fd8; --lf-ink: #15161a; --lf-soft: #4a4e5a; --lf-line: rgba(0, 0, 0, .12);
     padding: clamp(64px, 9vw, 110px) 0 !important;
     background:
       radial-gradient(ellipse 55% 60% at 90% 6%, rgba(31, 79, 216, .13), transparent 70%),
       radial-gradient(ellipse 50% 55% at 4% 94%, rgba(169, 182, 160, .5), transparent 70%),
       linear-gradient(180deg, #eceeef 0%, #f6f7f9 100%) !important;
-    border-block: 0 !important; border-top: 1px solid var(--fv-line) !important;
+    border-block: 0 !important; border-top: 1px solid var(--lf-line) !important;
   }
 
-  body main #feedback .fv-deco { position: absolute; z-index: 0; display: block; pointer-events: none; user-select: none; }
-  body main #feedback .fv-d1 {
+  /* decoration */
+  body main #feedback .lf-deco { position: absolute; z-index: 0; display: block; pointer-events: none; user-select: none; }
+  body main #feedback .lf-d1 {
     top: 70px; left: clamp(8px, 4vw, 60px); width: 240px; height: 170px;
     background-image: radial-gradient(rgba(31, 79, 216, .36) 1.5px, transparent 2px); background-size: 22px 22px;
     -webkit-mask-image: linear-gradient(135deg, #000, transparent 80%); mask-image: linear-gradient(135deg, #000, transparent 80%);
   }
-  body main #feedback .fv-d2 {
+  body main #feedback .lf-d2 {
     left: -140px; bottom: -170px; width: 440px; height: 440px; border-radius: 50%;
     background: #a9b6a0; opacity: .32; outline: 1px solid rgba(31, 79, 216, .4); outline-offset: 20px;
   }
-  body main #feedback .fv-d3 {
+  body main #feedback .lf-d3 {
     right: -90px; top: 40%; width: 280px; height: 280px; border-radius: 50%;
     border: 1px dashed rgba(31, 79, 216, .42); animation: spin 70s linear infinite;
   }
-  body main #feedback .fv-d4 {
+  body main #feedback .lf-d4 {
     left: 0; right: 0; bottom: -.1em; text-align: center; white-space: nowrap; line-height: 1;
     font-family: var(--sans); font-weight: 800; font-size: clamp(4rem, 14vw, 13rem); letter-spacing: .02em;
     color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke: 1.5px rgba(31, 79, 216, .13);
   }
 
-  body main #feedback .fv-head {
+  /* heading */
+  body main #feedback .lf-head {
     display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
     gap: clamp(20px, 5vw, 72px); align-items: end; margin-bottom: clamp(28px, 4vw, 48px);
   }
-  body main #feedback .fv-kicker {
+  body main #feedback .lf-kicker {
     display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
     font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase;
-    color: var(--fv-blue) !important;
+    color: var(--lf-blue) !important;
   }
-  body main #feedback .fv-kicker::before { content: ""; width: 28px; height: 2px; background: var(--fv-blue); }
-  body main #feedback .fv-h2 {
+  body main #feedback .lf-kicker::before { content: ""; width: 28px; height: 2px; background: var(--lf-blue); }
+  body main #feedback .lf-h2 {
     margin: 0; max-width: 18ch; font-family: var(--sans) !important; font-weight: 800 !important;
     font-size: clamp(1.9rem, 4.4vw, 3.2rem) !important; line-height: 1.08 !important; letter-spacing: -.02em !important;
-    color: var(--fv-ink) !important; -webkit-text-fill-color: var(--fv-ink) !important;
+    color: var(--lf-ink) !important; -webkit-text-fill-color: var(--lf-ink) !important;
   }
-  body main #feedback .fv-lead { padding-left: 18px; border-left: 2px solid var(--fv-blue); }
-  body main #feedback .fv-lead p { margin: 0 0 14px; max-width: 46ch; font-family: var(--sans); font-size: 1rem; line-height: 1.75; color: var(--fv-soft) !important; }
-  body main #feedback .fv-stat { display: flex; align-items: center; gap: 14px; }
-  body main #feedback .fv-avg { font-family: var(--sans); font-size: 2.4rem; font-weight: 800; line-height: 1; color: var(--fv-ink) !important; }
-  body main #feedback .fv-stat-r { display: flex; flex-direction: column; gap: 2px; }
-  body main #feedback .fv-stat-stars { color: var(--fv-star) !important; letter-spacing: 3px; font-size: 1.05rem; }
-  body main #feedback .fv-stat-r small { font-family: var(--sans); font-size: .8rem; color: var(--fv-soft) !important; }
+  body main #feedback .lf-lead { padding-left: 18px; border-left: 2px solid var(--lf-blue); }
+  body main #feedback .lf-lead p { margin: 0 0 14px; max-width: 46ch; font-family: var(--sans); font-size: 1rem; line-height: 1.75; color: var(--lf-soft) !important; }
+  body main #feedback .lf-stat { display: flex; align-items: center; gap: 14px; }
+  body main #feedback .lf-num { font-family: var(--sans); font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--lf-blue) !important; }
+  body main #feedback .lf-stat-t { display: flex; flex-direction: column; gap: 1px; }
+  body main #feedback .lf-stat-t b { font-family: var(--sans); font-size: 1rem; font-weight: 800; color: var(--lf-ink) !important; }
+  body main #feedback .lf-stat-t small { font-family: var(--sans); font-size: .8rem; color: var(--lf-soft) !important; }
 
-  body main #feedback .fv-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 34px); align-items: stretch; }
-  body main #feedback .fc-card { grid-column: 1 / -1; }
+  body main #feedback .lf-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 34px); align-items: start; }
 
-  /* slider card */
-  body main #feedback .fv-main {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
-    padding: clamp(26px, 3.4vw, 40px); border-radius: 22px; background: #fff;
-    border: 1px solid var(--fv-line); box-shadow: 0 22px 50px rgba(0, 0, 0, .1);
+  /* ---------- messages panel ---------- */
+  body main #feedback .lf-panel {
+    position: relative; overflow: hidden; border-radius: 24px; background: #fff;
+    border: 1px solid var(--lf-line); box-shadow: 0 22px 50px rgba(0, 0, 0, .1);
   }
-  body main #feedback .fv-main::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, var(--fv-blue), #a9b6a0); }
-  body main #feedback .fv-bigq { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 50%; color: #fff !important; background: var(--fv-blue); box-shadow: 0 10px 22px rgba(31, 79, 216, .3); }
-  body main #feedback .fv-bigq svg { width: 22px; height: 22px; }
-  body main #feedback .fv-slides { display: grid; flex: 1; }
-  body main #feedback .fv-slide {
-    grid-area: 1 / 1; display: flex; flex-direction: column; gap: 24px; margin: 0;
-    opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(40px);
-    transition: opacity .5s ease, transform .7s var(--ease), visibility .5s;
-  }
-  body main #feedback .fv-slide.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
-  body main #feedback .fv-slide.before { transform: translateX(-40px); }
-  body main #feedback .fv-quote {
-    margin: 0; font-family: var(--sans); font-size: clamp(1.05rem, 1.7vw, 1.3rem); line-height: 1.7; font-weight: 500;
-    color: var(--fv-ink) !important; -webkit-text-fill-color: var(--fv-ink) !important;
-  }
-  body main #feedback .fv-who { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--fv-line); }
-  body main #feedback .fv-avatar { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; flex: none; background: #a9b6a0; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(31, 79, 216, .4); }
-  body main #feedback .fv-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-  body main #feedback .fv-person { display: flex; flex-direction: column; min-width: 0; }
-  body main #feedback .fv-person b { font-family: var(--sans); font-size: 1rem; line-height: 1.3; color: var(--fv-ink) !important; }
-  body main #feedback .fv-person small { font-family: var(--sans); font-size: .82rem; letter-spacing: .04em; color: var(--fv-soft) !important; }
-  body main #feedback .fv-stars-out { margin-left: auto; font-size: 1.1rem; letter-spacing: 3px; white-space: nowrap; color: var(--fv-star) !important; }
-  body main #feedback .fv-stars-out i { font-style: normal; color: #d5d8de !important; }
+  body main #feedback .lf-panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--lf-blue), #a9b6a0); }
+  body main #feedback .lf-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 24px 14px; }
+  body main #feedback .lf-ph { margin: 0 !important; font-family: var(--sans) !important; font-size: 1.15rem !important; font-weight: 800 !important; color: var(--lf-ink) !important; -webkit-text-fill-color: var(--lf-ink) !important; }
+  body main #feedback .lf-sort { padding: 4px 12px; border-radius: 999px; font-family: var(--sans); font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: var(--lf-blue) !important; background: rgba(31, 79, 216, .08); }
 
-  body main #feedback .fv-nav { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
-  body main #feedback .fv-dots { display: flex; gap: 8px; }
-  body main #feedback .fv-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; cursor: pointer; background: rgba(0, 0, 0, .18); transition: width .3s var(--ease), background .2s; }
-  body main #feedback .fv-dots button.active { width: 28px; background: var(--fv-blue); }
-  body main #feedback .fv-counter { margin-left: auto; font-family: var(--sans); font-size: .82rem; font-weight: 700; letter-spacing: .08em; color: var(--fv-soft) !important; }
-  body main #feedback .fv-arrows { display: flex; gap: 8px; }
-  body main #feedback .fv-arrows button {
-    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-    color: var(--fv-ink) !important; background: #fff; border: 1px solid var(--fv-line); box-shadow: 0 6px 14px rgba(0, 0, 0, .08);
-    transition: background .2s, color .2s, transform .2s, border-color .2s;
+  body main #feedback .lf-list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 6px 24px 8px; list-style: none; }
+  /* messages scroll inside the card (card never grows) */
+  body main #feedback .lf-list {
+    max-height: 440px; overflow-y: auto; overscroll-behavior: contain;
+    padding-right: 14px; margin-right: 10px;
+    scrollbar-width: thin; scrollbar-color: rgba(31, 79, 216, .45) transparent;
   }
-  body main #feedback .fv-arrows button:hover { background: var(--fv-blue); color: #fff !important; border-color: var(--fv-blue); transform: scale(1.08); }
-  body main #feedback .fv-arrows svg { width: 17px; height: 17px; }
+  body main #feedback .lf-list::-webkit-scrollbar { width: 6px; }
+  body main #feedback .lf-list::-webkit-scrollbar-track { background: transparent; }
+  body main #feedback .lf-list::-webkit-scrollbar-thumb { background: rgba(31, 79, 216, .4); border-radius: 99px; }
+  body main #feedback .lf-list::-webkit-scrollbar-thumb:hover { background: rgba(31, 79, 216, .7); }
+  @media (max-width: 600px) { body main #feedback .lf-list { max-height: 380px; } }
+  body main #feedback .lf-msg { display: flex; align-items: flex-start; gap: 14px; padding: 0; }
+  body main #feedback .lf-msg.pop { animation: lfPop .6s cubic-bezier(.2, .9, .3, 1.1) both; }
+  @keyframes lfPop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  body main #feedback .lf-av {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--sans); font-size: 1rem; font-weight: 800; color: #fff !important; -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(0, 0, 0, .15);
+  }
+  body main #feedback .lf-bd {
+    display: block; flex: 1; min-width: 0; padding: 12px 18px 14px; border-radius: 4px 18px 18px 18px;
+    background: #f5f7fb; border: 1px solid rgba(0, 0, 0, .06);
+  }
+  body main #feedback .lf-msg.mine .lf-bd { background: rgba(31, 79, 216, .07); border-color: rgba(31, 79, 216, .35); }
+  body main #feedback .lf-nm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-family: var(--sans); }
+  body main #feedback .lf-nm b { font-size: .92rem; font-weight: 800; color: var(--lf-ink) !important; }
+  body main #feedback .lf-you { padding: 1px 9px; border-radius: 99px; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff !important; background: var(--lf-blue); }
+  body main #feedback .lf-ago { margin-left: auto; font-size: .75rem; color: var(--lf-soft) !important; }
+  body main #feedback .lf-tx { display: block; margin-top: 4px; font-family: var(--sans); font-size: .96rem; line-height: 1.6; color: var(--lf-ink) !important; overflow-wrap: anywhere; }
 
-  /* form card */
-  body main #feedback .fv-form {
+  body main #feedback .lf-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 24px 48px; text-align: center; }
+  body main #feedback .lf-empty[hidden] { display: none !important; }
+  body main #feedback .lf-empty p { margin: 0; font-family: var(--sans); font-size: .95rem; line-height: 1.6; color: var(--lf-soft) !important; }
+  body main #feedback .lf-empty-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--lf-blue) !important; background: rgba(31, 79, 216, .09); }
+  body main #feedback .lf-empty-ico svg { width: 22px; height: 22px; }
+
+  body main #feedback .lf-foot { padding: 6px 24px 24px; }
+  body main #feedback .lf-more {
+    width: 100%; padding: 13px 20px; border-radius: 999px; cursor: pointer;
+    font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--lf-ink) !important; background: transparent; border: 1px solid rgba(0, 0, 0, .3);
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  body main #feedback .lf-more:hover { background: var(--lf-blue); color: #fff !important; border-color: var(--lf-blue); }
+  body main #feedback .lf-more[hidden] { display: none !important; }
+
+  /* ---------- form ---------- */
+  body main #feedback .lf-form {
     position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px;
-    padding: clamp(24px, 3vw, 32px); border-radius: 22px; background: #fff;
-    border: 1px solid var(--fv-line); box-shadow: 0 22px 50px rgba(0, 0, 0, .1);
+    padding: clamp(24px, 3vw, 32px); border-radius: 24px; background: #fff;
+    border: 1px solid var(--lf-line); box-shadow: 0 22px 50px rgba(0, 0, 0, .1);
   }
-  body main #feedback .fv-form::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--fv-blue), #a9b6a0); }
-  body main #feedback .fv-h3 { margin: 0 !important; font-family: var(--sans) !important; font-size: 1.3rem !important; font-weight: 800 !important; color: var(--fv-ink) !important; -webkit-text-fill-color: var(--fv-ink) !important; }
-  body main #feedback .fv-sub { margin: 0; font-family: var(--sans); font-size: .9rem; line-height: 1.6; color: var(--fv-soft) !important; }
+  body main #feedback .lf-form::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--lf-blue), #a9b6a0); }
+  body main #feedback .lf-h3 { margin: 0 !important; font-family: var(--sans) !important; font-size: 1.3rem !important; font-weight: 800 !important; color: var(--lf-ink) !important; -webkit-text-fill-color: var(--lf-ink) !important; }
+  body main #feedback .lf-sub { margin: 0; font-family: var(--sans); font-size: .9rem; line-height: 1.6; color: var(--lf-soft) !important; }
+  body main #feedback .lf-warn { margin: 0; padding: 10px 12px; border-radius: 10px; font-family: var(--sans); font-size: .82rem; line-height: 1.5; color: #8a3b00 !important; background: #fff4e5; border: 1px solid #ffd9a8; }
 
-  body main #feedback .fv-rate { display: flex; align-items: center; gap: 14px; border: 0; min-width: 0; padding: 0; margin: 0; }
-  body main #feedback .fv-stars-in { position: relative; display: inline-flex; flex-direction: row-reverse; gap: 4px; }
-  body main #feedback .fv-stars-in input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-  body main #feedback .fv-stars-in label { cursor: pointer; font-size: 2.2rem; line-height: 1; color: #d5d8de !important; transition: color .15s, transform .15s; }
-  body main #feedback .fv-stars-in label:hover,
-  body main #feedback .fv-stars-in label:hover ~ label,
-  body main #feedback .fv-stars-in input:checked ~ label { color: var(--fv-star) !important; }
-  body main #feedback .fv-stars-in label:hover { transform: scale(1.18); }
-  body main #feedback .fv-stars-in input:focus-visible + label { outline: 2px solid var(--fv-blue); outline-offset: 3px; border-radius: 4px; }
-  body main #feedback .fv-rate-txt { font-family: var(--sans); font-size: .85rem; font-weight: 600; color: var(--fv-soft) !important; }
-  body main #feedback .fv-rate.bad { animation: fvShake .4s; }
-  @keyframes fvShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-
-  body main #feedback .fv-field { display: flex; flex-direction: column; gap: 6px; }
-  body main #feedback .fv-field > span { font-family: var(--sans); font-size: .82rem; font-weight: 700; color: var(--fv-ink) !important; }
-  body main #feedback .fv-field em { font-style: normal; font-weight: 400; color: var(--fv-soft) !important; }
-  body main #feedback .fv-field input,
-  body main #feedback .fv-field textarea {
-    width: 100%; padding: 12px 14px; border-radius: 12px; resize: vertical;
-    font-family: var(--sans); font-size: .95rem; line-height: 1.5;
-    color: var(--fv-ink); background: #f6f7f9; border: 1px solid var(--fv-line); caret-color: var(--fv-blue);
+  body main #feedback .lf-field { display: flex; flex-direction: column; gap: 6px; }
+  body main #feedback .lf-field > span { font-family: var(--sans); font-size: .82rem; font-weight: 700; color: var(--lf-ink) !important; }
+  body main #feedback .lf-field em { font-style: normal; font-weight: 400; color: var(--lf-soft) !important; }
+  body main #feedback .lf-field input,
+  body main #feedback .lf-field textarea {
+    width: 100%; padding: 12px 14px; border-radius: 12px; resize: vertical; font-family: var(--sans); font-size: .95rem; line-height: 1.5;
+    color: var(--lf-ink); background: #f6f7f9; border: 1px solid var(--lf-line); caret-color: var(--lf-blue);
     transition: border-color .2s, box-shadow .2s, background .2s;
   }
-  body main #feedback .fv-field input:focus,
-  body main #feedback .fv-field textarea:focus { outline: none; background: #fff; border-color: var(--fv-blue); box-shadow: 0 0 0 4px rgba(31, 79, 216, .15); }
-  body main #feedback .fv-field.bad input, body main #feedback .fv-field.bad textarea { border-color: #d6453d; box-shadow: 0 0 0 4px rgba(214, 69, 61, .12); }
-  body main #feedback .fv-chars { align-self: flex-end; font-family: var(--sans); font-size: .76rem; color: var(--fv-soft) !important; }
+  body main #feedback .lf-field input:focus,
+  body main #feedback .lf-field textarea:focus { outline: none; background: #fff; border-color: var(--lf-blue); box-shadow: 0 0 0 4px rgba(31, 79, 216, .15); }
+  body main #feedback .lf-field.bad input, body main #feedback .lf-field.bad textarea { border-color: #d6453d; box-shadow: 0 0 0 4px rgba(214, 69, 61, .12); }
+  body main #feedback .lf-chars { align-self: flex-end; font-family: var(--sans); font-size: .76rem; color: var(--lf-soft) !important; }
+  body main #feedback .lf-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
-  body main #feedback .fv-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  body main #feedback .fv-send {
-    display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border-radius: 999px; cursor: pointer; border: 0;
+  body main #feedback .lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  body main #feedback .lf-chip {
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: var(--sans); font-size: .78rem; font-weight: 600;
+    color: var(--lf-ink) !important; background: #f3f5fa; border: 1px solid var(--lf-line);
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+  }
+  body main #feedback .lf-chip:hover { background: var(--lf-blue); color: #fff !important; border-color: var(--lf-blue); transform: translateY(-2px); }
+
+  body main #feedback .lf-send {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; padding: 14px 28px; border-radius: 999px; cursor: pointer; border: 0;
     font-family: var(--sans); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: #fff !important; background: var(--fv-blue); box-shadow: 0 10px 24px rgba(31, 79, 216, .3);
+    color: #fff !important; background: var(--lf-blue); box-shadow: 0 10px 24px rgba(31, 79, 216, .3);
     transition: transform .2s, box-shadow .2s, background .2s, opacity .2s;
   }
-  body main #feedback .fv-send svg { width: 16px; height: 16px; transition: transform .2s; }
-  body main #feedback .fv-send:hover { background: #183fb0; transform: translateY(-2px); box-shadow: 0 14px 30px rgba(31, 79, 216, .38); }
-  body main #feedback .fv-send:hover svg { transform: translateX(4px); }
-  body main #feedback .fv-send:disabled { opacity: .6; cursor: wait; transform: none; }
-  body main #feedback .fv-note { min-height: 1.3em; margin: 0; font-family: var(--sans); font-size: .86rem; font-weight: 600; color: var(--fv-soft) !important; }
-  body main #feedback .fv-note.ok  { color: #0f8a62 !important; }
-  body main #feedback .fv-note.err { color: #d6453d !important; }
+  body main #feedback .lf-send svg { width: 16px; height: 16px; transition: transform .2s; }
+  body main #feedback .lf-send:hover:not(:disabled) { background: #183fb0; transform: translateY(-2px); box-shadow: 0 14px 30px rgba(31, 79, 216, .38); }
+  body main #feedback .lf-send:hover:not(:disabled) svg { transform: translateX(4px); }
+  body main #feedback .lf-send:disabled { opacity: .55; cursor: default; }
+  body main #feedback .lf-note { min-height: 1.3em; margin: 0; font-family: var(--sans); font-size: .86rem; font-weight: 600; color: var(--lf-soft) !important; }
+  body main #feedback .lf-note.ok  { color: #0f8a62 !important; }
+  body main #feedback .lf-note.err { color: #d6453d !important; }
 
-  /* ===== Facebook-style comments ===== */
-  body main #feedback .fc-card {
-    position: relative; padding: clamp(22px, 3vw, 32px); border-radius: 22px; background: #fff;
-    border: 1px solid var(--fv-line); box-shadow: 0 22px 50px rgba(0, 0, 0, .1);
+  /* ---------- adviser block (below) ---------- */
+  body main #feedback .lf-adv-wrap { margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(28px, 4vw, 44px); border-top: 1px solid var(--lf-line); }
+  body main #feedback .lf-adv-head { margin-bottom: 24px; }
+  body main #feedback .lf-adv-h {
+    margin: 0 !important; max-width: 24ch; font-family: var(--sans) !important; font-weight: 800 !important;
+    font-size: clamp(1.4rem, 2.8vw, 2rem) !important; line-height: 1.15 !important; letter-spacing: -.01em !important;
+    color: var(--lf-ink) !important; -webkit-text-fill-color: var(--lf-ink) !important;
   }
-  body main #feedback .fc-top, body .fc-mhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  body main #feedback .fc-h3, body .fc-h3 {
-    margin: 0 !important; display: flex; align-items: center; gap: 10px;
-    font-family: var(--sans) !important; font-size: 1.2rem !important; font-weight: 800 !important;
-    color: #15161a !important; -webkit-text-fill-color: #15161a !important;
+  body main #feedback .lf-adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 22px; }
+  body main #feedback .lf-adv {
+    position: relative; display: flex; flex-direction: column; gap: 20px; margin: 0; overflow: hidden;
+    padding: clamp(24px, 3vw, 34px); border-radius: 22px; background: #fff;
+    border: 1px solid var(--lf-line); box-shadow: 0 18px 44px rgba(0, 0, 0, .08);
+    transition: transform .4s var(--ease), box-shadow .4s ease;
   }
-  body main #feedback .fc-badge, body .fc-badge {
-    min-width: 28px; padding: 2px 10px; border-radius: 99px; text-align: center;
-    font-family: var(--sans); font-size: .8rem; font-weight: 700; color: #1f4fd8; background: rgba(31, 79, 216, .1);
-  }
-  body main #feedback .fc-viewall {
-    cursor: pointer; padding: 10px 18px; border-radius: 999px; background: transparent;
-    font-family: var(--sans); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--fv-ink) !important; border: 1px solid rgba(0, 0, 0, .3); transition: background .2s, color .2s, border-color .2s;
-  }
-  body main #feedback .fc-viewall:hover { background: var(--fv-blue); color: #fff !important; border-color: var(--fv-blue); }
-    body main #feedback .fv-form .fc-viewall {
-    align-self: center; padding: 14px 22px; font-size: .78rem;
-    border-color: rgba(0, 0, 0, .3);
-  }
+  body main #feedback .lf-adv::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, var(--lf-blue), #a9b6a0); }
+  body main #feedback .lf-adv:hover { transform: translateY(-5px); box-shadow: 0 26px 54px rgba(0, 0, 0, .13); }
+  body main #feedback .lf-adv-q { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff !important; background: var(--lf-blue); box-shadow: 0 10px 22px rgba(31, 79, 216, .3); }
+  body main #feedback .lf-adv-q svg { width: 20px; height: 20px; }
+  body main #feedback .lf-adv-t { margin: 0; font-family: var(--sans); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.75; font-weight: 500; color: var(--lf-ink) !important; }
+  body main #feedback .lf-adv-who { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--lf-line); }
+  body main #feedback .lf-adv-av { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex: none; background: #a9b6a0; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(31, 79, 216, .4); }
+  body main #feedback .lf-adv-av img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  body main #feedback .lf-adv-p { display: flex; flex-direction: column; min-width: 0; }
+  body main #feedback .lf-adv-p b { font-family: var(--sans); font-size: 1rem; color: var(--lf-ink) !important; }
+  body main #feedback .lf-adv-p small { font-family: var(--sans); font-size: .8rem; letter-spacing: .06em; color: var(--lf-soft) !important; }
 
-  /* Post feedback + View comments on ONE row */
-body main #feedback .fv-actions {
-  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
-}
-body main #feedback .fv-actions .fv-send {
-  padding: 14px 20px; font-size: .72rem; letter-spacing: .05em; gap: 8px; white-space: nowrap;
-}
-body main #feedback .fv-actions .fc-viewall,
-body main #feedback .fv-form .fc-viewall {
-  align-self: center; margin: 0; padding: 14px 16px;
-  font-size: .72rem; letter-spacing: .05em; white-space: nowrap;
-}
-
-/* phones: allow wrapping again */
-@media (max-width: 600px) {
-  body main #feedback .fv-actions { flex-wrap: wrap; }
-  body main #feedback .fv-actions .fv-send,
-  body main #feedback .fv-actions .fc-viewall { width: 100%; justify-content: center; }
-}
-
-  body main #feedback .fc-list, body .fc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-  body main #feedback .fc-item, body .fc-item { display: flex; gap: 12px; align-items: flex-start; animation: fcIn .5s var(--ease, ease) both; }
-  @keyframes fcIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  body main #feedback .fc-av, body .fc-av {
-    flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-    font-family: var(--sans); font-size: 1.05rem; font-weight: 800; color: #fff;
-    background: hsl(var(--h, 220) 60% 46%);
-  }
-  body main #feedback .fc-main, body .fc-main { min-width: 0; flex: 1; }
-  body main #feedback .fc-bubble, body .fc-bubble {
-    display: inline-block; max-width: 100%; padding: 10px 16px 12px; border-radius: 18px; background: #f0f2f5;
-  }
-  body main #feedback .fc-name, body .fc-name { display: block; font-family: var(--sans); font-size: .92rem; font-weight: 700; color: #15161a !important; }
-  body main #feedback .fc-stars, body .fc-stars { display: block; font-size: .85rem; letter-spacing: 2px; color: #f2a900 !important; }
-  body main #feedback .fc-stars i, body .fc-stars i { font-style: normal; color: #cfd3da !important; }
-  body main #feedback .fc-text, body .fc-text {
-    margin: 4px 0 0 !important; font-family: var(--sans); font-size: .95rem; line-height: 1.55; color: #15161a !important;
-    white-space: pre-wrap; word-break: break-word;
-  }
-  body main #feedback .fc-meta, body .fc-meta { display: flex; align-items: center; gap: 14px; padding: 4px 8px 0; font-family: var(--sans); font-size: .78rem; color: #65676b; }
-  body main #feedback .fc-like, body .fc-like {
-    padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; color: #65676b;
-  }
-  body main #feedback .fc-like:hover, body .fc-like:hover { text-decoration: underline; }
-  body main #feedback .fc-like.on, body .fc-like.on { color: #1f4fd8; }
-  body main #feedback .fc-likes, body .fc-likes { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-  body main #feedback .fc-likes[hidden], body .fc-likes[hidden] { display: none; }
-  body main #feedback .fc-empty, body .fc-empty { margin: 8px 0 0; font-family: var(--sans); font-size: .95rem; color: #65676b; text-align: center; padding: 18px 0; }
-
-  /* modal */
-  body .fc-modal {
-    position: fixed; inset: 0; z-index: 10060; display: grid; place-items: center; padding: 20px;
-    background: rgba(8, 10, 18, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility .3s;
-  }
-  body .fc-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
-  body .fc-modal:not(.open), body .fc-modal:not(.open) * { pointer-events: none !important; }
-  body .fc-dialog {
-    display: flex; flex-direction: column; width: min(640px, 100%); max-height: min(86vh, 760px);
-    border-radius: 20px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
-    transform: translateY(20px) scale(.97); transition: transform .4s cubic-bezier(.2, .7, .2, 1);
-  }
-  body .fc-modal.open .fc-dialog { transform: none; }
-  body .fc-mhead { padding: 18px 22px; margin: 0; border-bottom: 1px solid rgba(0, 0, 0, .1); }
-  body .fc-x {
-    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-    color: #15161a; background: #f0f2f5; border: 0; transition: background .2s, color .2s;
-  }
-  body .fc-x:hover { background: #1f4fd8; color: #fff; }
-  body .fc-x svg { width: 18px; height: 18px; }
-  body .fc-mbody { flex: 1; overflow-y: auto; padding: 20px 22px; overscroll-behavior: contain; }
-  body .fc-more {
-    display: block; margin: 18px auto 0; padding: 10px 22px; border-radius: 999px; cursor: pointer;
-    font-family: var(--sans); font-size: .8rem; font-weight: 700; color: #15161a; background: #f0f2f5; border: 0;
-  }
-  body .fc-more:hover { background: #e2e5ea; }
-  body .fc-more[hidden] { display: none; }
-  body .fc-mfoot { padding: 14px 22px; border-top: 1px solid rgba(0, 0, 0, .1); }
-  body .fc-write {
-    width: 100%; padding: 13px 22px; border-radius: 999px; cursor: pointer; border: 0;
-    font-family: var(--sans); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: #fff; background: #1f4fd8; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  }
-  body .fc-write svg { width: 16px; height: 16px; }
-  body .fc-write:hover { background: #183fb0; }
-  html.fc-lock { overflow: hidden; }
-
-  /* scroll in / out */
-  html.fv-js body main #feedback [data-fv] { transition: opacity .8s var(--ease), transform .9s var(--ease); will-change: opacity, transform; }
-  html.fv-js body main #feedback [data-fv]:not(.fv-in)         { opacity: 0 !important; transform: translateY(70px) scale(.95); }
-  html.fv-js body main #feedback [data-fv="left"]:not(.fv-in)  { transform: translateX(-90px) scale(.95); }
-  html.fv-js body main #feedback [data-fv="right"]:not(.fv-in) { transform: translateX(90px) scale(.95); }
-  html.fv-js body main #feedback [data-fv].fv-up:not(.fv-in)   { transform: translateY(-60px) scale(.95); }
-  html.fv-js body main #feedback [data-fv].fv-down:not(.fv-in) { transform: translateY(70px) scale(.95); }
-  html.fv-js body main #feedback [data-fv].fv-in               { opacity: 1 !important; transform: none; }
+  /* scroll in / out animation */
+  html.lf-js body main #feedback [data-lfa] { transition: opacity .8s var(--ease), transform .9s var(--ease); will-change: opacity, transform; }
+  html.lf-js body main #feedback [data-lfa]:not(.lf-in)         { opacity: 0 !important; transform: translateY(70px) scale(.95); }
+  html.lf-js body main #feedback [data-lfa="left"]:not(.lf-in)  { transform: translateX(-90px) scale(.95); }
+  html.lf-js body main #feedback [data-lfa="right"]:not(.lf-in) { transform: translateX(90px) scale(.95); }
+  html.lf-js body main #feedback [data-lfa].lf-up:not(.lf-in)   { transform: translateY(-60px) scale(.95); }
+  html.lf-js body main #feedback [data-lfa].lf-down:not(.lf-in) { transform: translateY(70px) scale(.95); }
+  html.lf-js body main #feedback [data-lfa].lf-in               { opacity: 1 !important; transform: none; }
 
   @media (max-width: 900px) {
-    body main #feedback .fv-head, body main #feedback .fv-grid { grid-template-columns: 1fr; align-items: start; }
+    body main #feedback .lf-head, body main #feedback .lf-grid { grid-template-columns: 1fr; align-items: start; }
   }
   @media (max-width: 600px) {
-    body main #feedback .fv-d1 { display: none; }
-    body main #feedback .fv-stars-out { margin-left: 0; }
-    body main #feedback .fv-actions .fv-send { width: 100%; justify-content: center; }
-    body main #feedback .fc-top { flex-wrap: wrap; }
-    body .fc-modal { padding: 0; align-items: end; }
-    body .fc-dialog { max-height: 92vh; border-radius: 20px 20px 0 0; }
+    body main #feedback .lf-d1 { display: none; }
+    body main #feedback .lf-send { width: 100%; justify-content: center; }
+    body main #feedback .lf-top { padding: 22px 18px 12px; }
+    body main #feedback .lf-list { padding-inline: 18px; }
+    body main #feedback .lf-foot { padding-inline: 18px; }
+    body main #feedback .lf-ago { margin-left: 0; width: 100%; }
   }
   </style>
 
   <script>
-  window.OCC_FB = {
-    ajax:  <?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,
-    nonce: <?php echo wp_json_encode(wp_create_nonce('occ_fb')); ?>,
-    baseCount: <?php echo (int) $fv_base_count; ?>,
-    baseSum:   <?php echo (int) $fv_base_sum; ?>
-  };
-
   (function () {
     var sec = document.getElementById('feedback');
     if (!sec) return;
-    var cfg = window.OCC_FB;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ajax = sec.getAttribute('data-ajax');
+    var PER = Math.max(1, parseInt(sec.getAttribute('data-per'), 10) || 5);
 
-    /* ---------- feedback slider ---------- */
-    var box = sec.querySelector('[data-fv-slider]');
-    if (box) {
-      var slides = [].slice.call(box.querySelectorAll('.fv-slide'));
-      var dots = [].slice.call(box.querySelectorAll('.fv-dots button'));
-      var cnt = box.querySelector('.fv-counter');
-      var cur = 0, timer = null, paused = false, visible = false;
+    /* ---------- data (newest first) ---------- */
+    var items = [], known = {};
+    try { items = (JSON.parse(sec.querySelector('#lf-data').textContent).items) || []; } catch (e) { items = []; }
+    function newest(a, b) { return (b.t - a.t) || (b.id - a.id); }
+    items.sort(newest);
+    items.forEach(function (it) { known[it.id] = 1; });
+    var shown = PER;
 
-      function go(n) {
-        n = (n + slides.length) % slides.length;
-        slides.forEach(function (s, k) {
-          s.classList.toggle('show', k === n);
-          s.classList.toggle('before', k < n);
-          s.setAttribute('aria-hidden', k === n ? 'false' : 'true');
-        });
-        dots.forEach(function (d, k) { d.classList.toggle('active', k === n); });
-        if (cnt) cnt.textContent = (n + 1) + ' / ' + slides.length;
-        cur = n; schedule();
-      }
-      function schedule() {
-        clearTimeout(timer);
-        if (slides.length > 1 && !paused && visible && !reduce) timer = setTimeout(function () { go(cur + 1); }, 7000);
-      }
-      if (slides.length > 1) {
-        var p = box.querySelector('.fv-prev'), nx = box.querySelector('.fv-next');
-        if (p)  p.addEventListener('click', function () { go(cur - 1); });
-        if (nx) nx.addEventListener('click', function () { go(cur + 1); });
-        dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-        box.addEventListener('mouseenter', function () { paused = true; clearTimeout(timer); });
-        box.addEventListener('mouseleave', function () { paused = false; schedule(); });
-        box.addEventListener('focusin',  function () { paused = true; clearTimeout(timer); });
-        box.addEventListener('focusout', function () { paused = false; schedule(); });
-        box.setAttribute('tabindex', '0');
-        box.addEventListener('keydown', function (e) {
-          if (e.key === 'ArrowLeft')  go(cur - 1);
-          if (e.key === 'ArrowRight') go(cur + 1);
-        });
-        var x0 = null;
-        box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-        box.addEventListener('touchend', function (e) {
-          if (x0 === null) return;
-          var dx = e.changedTouches[0].clientX - x0;
-          if (Math.abs(dx) > 50) go(dx < 0 ? cur + 1 : cur - 1);
-          x0 = null;
-        });
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (en) { visible = en[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(box);
-        }
-      }
+    /* ---------- helpers ---------- */
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function hueOf(s) { var h = 0, i; for (i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h) % 360; }
+    function avatar(name) {
+      var h = hueOf(name), a = el('span', 'lf-av', (String(name).trim().charAt(0) || '?').toUpperCase());
+      a.style.background = 'linear-gradient(135deg, hsl(' + h + ' 70% 56%), hsl(' + ((h + 40) % 360) + ' 70% 40%))';
+      return a;
+    }
+    function ago(t) {
+      var s = Math.max(0, Math.floor(Date.now() / 1000) - t);
+      if (s < 60) return 'just now';
+      if (s < 3600) return Math.floor(s / 60) + ' min ago';
+      if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+      if (s < 604800) return Math.floor(s / 86400) + ' d ago';
+      try { return new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; }
     }
 
-    /* ---------- helpers: ajax + liked store ---------- */
-    function api(action, data) {
-      var fd = new FormData();
-      fd.append('action', action);
-      fd.append('nonce', cfg.nonce);
-      Object.keys(data || {}).forEach(function (k) { fd.append(k, data[k]); });
-      return fetch(cfg.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); });
-    }
-    function getLiked() { try { return JSON.parse(localStorage.getItem('occ_fb_liked') || '[]'); } catch (e) { return []; } }
-    function setLiked(a) { try { localStorage.setItem('occ_fb_liked', JSON.stringify(a)); } catch (e) {} }
+    /* ---------- render ---------- */
+    var list = sec.querySelector('.lf-list');
+    var empty = sec.querySelector('.lf-empty');
+    var more = sec.querySelector('.lf-more');
+    var cntEl = sec.querySelector('.lf-cnt'), cntL = sec.querySelector('.lf-cnt-l');
 
-    /* ---------- comments (preview + modal) ---------- */
-    var viewAll = sec.querySelector('.fc-viewall');
-    var modal   = sec.querySelector('.fc-modal');
-    var full = modal.querySelector('.fc-full');
-    var emptyM = modal.querySelector('.fc-empty');
-    var moreBtn = modal.querySelector('.fc-more');
-    var totals = [].slice.call(document.querySelectorAll('#feedback .fc-total, .fc-modal .fc-total'));
-    var PER = 8, fullPage = 0, fullPages = 1, fullLoaded = false, total = 0;
-    document.body.appendChild(modal);
-
-    function updateStats(s, t) {
-      if (typeof t === 'number') {
-        total = t;
-        totals.forEach(function (el) { el.textContent = t; });
-        viewAll.textContent = 'View comments (' + t + ')';
-        emptyM.hidden = t > 0;
-      }
-      if (s) {
-        var n = cfg.baseCount + s.count, sum = cfg.baseSum + s.sum;
-        var a = sec.querySelector('.fv-avg'); if (a) a.textContent = n ? (sum / n).toFixed(1) : '0.0';
-        var c = sec.querySelector('.fv-stat-n'); if (c) c.textContent = n;
-        var ss = sec.querySelector('.fv-stat-s'); if (ss) ss.textContent = n === 1 ? '' : 's';
-      }
-    }
-
-    function el(tag, cls, text) {
-      var e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (text != null) e.textContent = text;
-      return e;
-    }
-    function buildItem(it) {
-      var li = el('li', 'fc-item');
-      li.setAttribute('data-id', it.id);
-      var av = el('span', 'fc-av', it.initial); av.style.setProperty('--h', it.hue); av.setAttribute('aria-hidden', 'true');
-
-      var main = el('div', 'fc-main');
-      var bub = el('div', 'fc-bubble');
-      bub.appendChild(el('b', 'fc-name', it.name));
-      var st = el('span', 'fc-stars', '\u2605'.repeat(it.rating));
-      if (it.rating < 5) st.appendChild(el('i', '', '\u2605'.repeat(5 - it.rating)));
-      st.setAttribute('aria-label', it.rating + ' out of 5 stars');
-      bub.appendChild(st);
-      bub.appendChild(el('p', 'fc-text', it.message));
-
-      var meta = el('div', 'fc-meta');
-      var liked = getLiked().indexOf(it.id) > -1;
-      var like = el('button', 'fc-like' + (liked ? ' on' : ''), 'Like');
-      like.type = 'button';
-      var cntEl = el('span', 'fc-likes');
-      function paint(n) { cntEl.textContent = '\uD83D\uDC4D ' + n; cntEl.hidden = n < 1; }
-      paint(it.likes);
-      like.addEventListener('click', function () {
-        var on = like.classList.toggle('on');
-        var list = getLiked(), i = list.indexOf(it.id);
-        if (on && i < 0) list.push(it.id);
-        if (!on && i > -1) list.splice(i, 1);
-        setLiked(list);
-        paint(Math.max(0, it.likes + (on ? 1 : -1)));
-        api('occ_fb_like', { id: it.id, 'do': on ? 'like' : 'unlike' }).then(function (r) {
-          if (r && r.success) { it.likes = r.data.likes; paint(it.likes); }
-        }).catch(function () {});
-      });
-      meta.appendChild(like);
-      meta.appendChild(cntEl);
-      meta.appendChild(el('span', '', it.time));
-
-      main.appendChild(bub); main.appendChild(meta);
-      li.appendChild(av); li.appendChild(main);
+    function buildMsg(it, animate, delay) {
+      var li = el('li', 'lf-msg' + (it._mine ? ' mine' : '') + (animate && !reduce ? ' pop' : ''));
+      if (animate && !reduce && delay) li.style.animationDelay = delay + 's';
+      var bd = el('span', 'lf-bd'), nm = el('span', 'lf-nm');
+      nm.appendChild(el('b', null, it.name));
+      if (it._mine) nm.appendChild(el('span', 'lf-you', 'You'));
+      nm.appendChild(el('span', 'lf-ago', ago(it.t)));
+      bd.appendChild(nm);
+      bd.appendChild(el('span', 'lf-tx', it.text));
+      li.appendChild(avatar(it.name));
+      li.appendChild(bd);
       return li;
     }
-
-    function loadPreview() {
-      api('occ_fb_list', { page: 1, per: 1 }).then(function (r) {
-        if (!r || !r.success) return;
-        updateStats(r.data.stats, r.data.total);
-      }).catch(function () {});
-    }
-    function loadFull(reset) {
-      if (reset) { fullPage = 0; full.innerHTML = ''; }
-      moreBtn.disabled = true;
-      api('occ_fb_list', { page: fullPage + 1, per: PER }).then(function (r) {
-        moreBtn.disabled = false;
-        if (!r || !r.success) return;
-        fullPage++; fullPages = r.data.pages; fullLoaded = true;
-        r.data.items.forEach(function (it) { full.appendChild(buildItem(it)); });
-        moreBtn.hidden = fullPage >= fullPages;
-        updateStats(r.data.stats, r.data.total);
-      }).catch(function () { moreBtn.disabled = false; });
-    }
-    moreBtn.addEventListener('click', function () { loadFull(false); });
-    loadPreview();
-
-    /* modal open / close */
-    var lastFocus = null;
-    function openModal() {
-      lastFocus = document.activeElement;
-      if (!fullLoaded) loadFull(true);
-      modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
-      document.documentElement.classList.add('fc-lock');
-      modal.querySelector('.fc-x').focus();
-    }
-    function closeModal() {
-      modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
-      document.documentElement.classList.remove('fc-lock');
-      if (lastFocus && lastFocus.focus) lastFocus.focus();
-    }
-    viewAll.addEventListener('click', openModal);
-    modal.querySelector('.fc-x').addEventListener('click', closeModal);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
-    modal.querySelector('.fc-write').addEventListener('click', function () {
-      closeModal();
-      var f = document.getElementById('fv-form');
-      f.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      setTimeout(function () { f.querySelector('textarea').focus({ preventScroll: true }); }, 500);
-    });
-
-    /* ---------- feedback form (saved on the website) ---------- */
-    var form = document.getElementById('fv-form');
-    if (form) {
-      var note = form.querySelector('.fv-note');
-      var msg = form.querySelector('textarea');
-      var nm = form.querySelector('input[name="fv_name"]');
-      var hp = form.querySelector('input[name="website"]');
-      var chars = form.querySelector('.fv-chars');
-      var rateBox = form.querySelector('.fv-rate');
-      var rateTxt = form.querySelector('.fv-rate-txt');
-      var sendBtn = form.querySelector('.fv-send');
-      var labels = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
-
-      function rating() { var r = form.querySelector('input[name="fv_rate"]:checked'); return r ? parseInt(r.value, 10) : 0; }
-      function say(t, c) { note.textContent = t; note.className = 'fv-note' + (c ? ' ' + c : ''); }
-      function check() {
-        var ok = true;
-        rateBox.classList.remove('bad');
-        msg.parentNode.classList.remove('bad');
-        if (!rating()) { void rateBox.offsetWidth; rateBox.classList.add('bad'); say('Please choose a star rating.', 'err'); ok = false; }
-        else if (msg.value.trim().length < 10) { msg.parentNode.classList.add('bad'); say('Please write at least 10 characters.', 'err'); msg.focus(); ok = false; }
-        return ok;
-      }
-
-      [].forEach.call(form.querySelectorAll('input[name="fv_rate"]'), function (r) {
-        r.addEventListener('change', function () { rateTxt.textContent = labels[rating()]; say(''); });
+    // from = index where the "new" (animated) messages start
+    function render(from) {
+      var st = list.scrollTop;
+      list.innerHTML = '';
+      items.slice(0, shown).forEach(function (it, i) {
+        var anim = from != null && i >= from;
+        list.appendChild(buildMsg(it, anim, anim ? (i - from) * 0.07 : 0));
       });
-      msg.addEventListener('input', function () {
-        chars.textContent = msg.value.length + ' / ' + (msg.maxLength > 0 ? msg.maxLength : 600);
-        msg.parentNode.classList.remove('bad');
+      empty.hidden = items.length > 0;
+      var left = items.length - shown;
+      more.hidden = left <= 0;
+      if (left > 0) more.textContent = 'Show more messages (' + left + ' more)';
+      if (cntEl) cntEl.textContent = items.length;
+      if (cntL) cntL.textContent = items.length === 1 ? 'message' : 'messages';
+      list.scrollTop = (from === 0) ? 0 : st;
+    }
+    more.addEventListener('click', function () {
+      var old = shown; shown += PER; render(old);
+    });
+    render(null);
+
+    /* ---------- add a message ---------- */
+    function addItem(it, mine) {
+      if (!it || known[it.id]) return false;
+      known[it.id] = 1; it._mine = !!mine;
+      items.push(it); items.sort(newest);
+      return true;
+    }
+
+    // one quiet check when the page opens (in case the page was cached), no live updates
+    if (ajax) {
+      fetch(ajax + '?action=pf_feedback_list&_=' + Date.now(), { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.success || !res.data || !res.data.items) return;
+          var added = false;
+          res.data.items.forEach(function (it) { if (addItem(it, false)) added = true; });
+          if (added) render(null);
+        })
+        .catch(function () {});
+    }
+
+    /* ---------- form ---------- */
+    var form = sec.querySelector('.lf-form');
+    if (form) {
+      var t0 = Date.now();
+      var btn = form.querySelector('.lf-send');
+      var note = form.querySelector('.lf-note');
+      var msg = form.querySelector('textarea');
+      var nmIn = form.querySelector('input[name="lf_name"]');
+      var hp = form.querySelector('input[name="website"]');
+      var chars = form.querySelector('.lf-chars');
+
+      function say(t, c) { note.textContent = t; note.className = 'lf-note' + (c ? ' ' + c : ''); }
+      function count() { chars.textContent = msg.value.length + ' / ' + (msg.maxLength > 0 ? msg.maxLength : 300); }
+      msg.addEventListener('input', function () { count(); msg.parentNode.classList.remove('bad'); });
+
+      [].forEach.call(form.querySelectorAll('.lf-chip'), function (c) {
+        c.addEventListener('click', function () {
+          var t = c.getAttribute('data-t');
+          msg.value = msg.value.trim() ? (msg.value.trim() + ' ' + t).slice(0, msg.maxLength) : t;
+          count(); msg.focus(); say('');
+        });
       });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!check()) return;
-        sendBtn.disabled = true; say('Posting…', '');
-        api('occ_fb_submit', { rating: rating(), name: nm.value.trim(), message: msg.value.trim(), website: hp.value })
-          .then(function (r) {
-            sendBtn.disabled = false;
-            if (!r || !r.success) { say((r && r.data && r.data.msg) || 'Something went wrong. Please try again.', 'err'); return; }
-            form.reset();
-            rateTxt.textContent = 'Tap a star'; chars.textContent = '0 / 600';
-            if (r.data.pending) { say('Thank you! Your feedback will appear once it is approved.', 'ok'); return; }
-            say('Thank you! Your comment was posted.', 'ok');
-            var it = r.data.item;
-            if (fullLoaded) full.insertBefore(buildItem(it), full.firstChild);
-            updateStats(r.data.stats, total + 1);
+        if (btn.disabled) return;
+        if (msg.value.trim().length < 3) { msg.parentNode.classList.add('bad'); say('Please write a short message.', 'err'); msg.focus(); return; }
+        btn.disabled = true; say('Sending\u2026', '');
+        var fd = new FormData();
+        fd.append('action', 'pf_feedback_submit');
+        fd.append('name', nmIn.value.trim());
+        fd.append('message', msg.value.trim());
+        fd.append('website', hp.value);
+        fd.append('elapsed', Date.now() - t0);
+        fetch(ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            btn.disabled = false;
+            if (res && res.success) {
+              var d = res.data || {};
+              if (d.item && d.item.id && addItem(d.item, true)) render(0);   // new message pops in at the top
+              say(d.msg || 'Thank you!', 'ok');
+              form.reset(); count(); t0 = Date.now();
+            } else {
+              say((res && res.data && res.data.msg) || 'Something went wrong. Please try again.', 'err');
+            }
           })
-          .catch(function () { sendBtn.disabled = false; say('No connection. Please try again.', 'err'); });
+          .catch(function () { btn.disabled = false; say('Could not send. Please check your connection and try again.', 'err'); });
       });
     }
 
     /* ---------- scroll in / out animation ---------- */
-    var els = sec.querySelectorAll('[data-fv]');
-    if (!els.length || reduce || !('IntersectionObserver' in window)) return;
-    document.documentElement.classList.add('fv-js');
+    var els = sec.querySelectorAll('[data-lfa]');
+    if (!els.length || reduce || !('IntersectionObserver' in window)) return;   // stays visible
+    document.documentElement.classList.add('lf-js');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        var e = en.target;
-        if (en.isIntersecting) { e.classList.remove('fv-up', 'fv-down'); e.classList.add('fv-in'); }
-        else { e.classList.remove('fv-in'); e.classList.add(en.boundingClientRect.top < 0 ? 'fv-up' : 'fv-down'); }
+        var n = en.target;
+        if (en.isIntersecting) { n.classList.remove('lf-up', 'lf-down'); n.classList.add('lf-in'); }
+        else { n.classList.remove('lf-in'); n.classList.add(en.boundingClientRect.top < 0 ? 'lf-up' : 'lf-down'); }
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
-    [].forEach.call(els, function (e) { io.observe(e); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    [].forEach.call(els, function (n) { io.observe(n); });
   })();
   </script>
 </section>
