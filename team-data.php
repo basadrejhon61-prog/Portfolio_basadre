@@ -20,7 +20,7 @@ return [
   'basadre' => [
     'name'      => 'Jhon Christian Basadre',
     'color'     => '#fff6f6',
-    'image'     => 'basadre.jpg',
+    'image'     => 'basadre1.jpg',
     'role'      => 'BSIT Student',
     'email'     => 'basadrejhon62@gmail.com',
     'phone'     => '+63 9082457001',
@@ -41,7 +41,7 @@ return [
   'cachero' => [
     'name'      => 'Justine Cachero',
     'color'     => '#eef1f5',
-    'image'     => 'gwapo.jpg',
+    'image'     => 'cachero.png',
     'role'      => 'BSIT Student',
     'email'     => 'janjancachero082705@gmail.com',
     'phone'     => '+63 9701992668',
